@@ -289,8 +289,8 @@ class Marqueer extends StatefulWidget {
   ///
   /// The opening wait is [autoStartAfter]. This duration starts on the next
   /// copy, so the first item does not pause again just because it reaches
-  /// the start. Outer [padding] and padding inside the item are part of
-  /// that distance. [Duration.zero] never holds.
+  /// the start. The box rests after [padding], not on the outer edge.
+  /// [Duration.zero] never holds.
   final Duration itemAlignDuration;
 
   /// How this marquee participates in hit testing.
@@ -640,7 +640,11 @@ class _MarqueerState extends State<Marqueer> with WidgetsBindingObserver {
 
       final start = origin + layout;
       final inset = _leadingInset(child, axis, axisDirection);
-      items.add((content: start + inset, next: start + extent + inset));
+      final marqueePad = _marqueeLeadingPadding(axis, axisDirection);
+      items.add((
+        content: start + inset - marqueePad,
+        next: start + extent + inset - marqueePad,
+      ));
     });
 
     if (items.isEmpty) {
@@ -677,6 +681,21 @@ class _MarqueerState extends State<Marqueer> with WidgetsBindingObserver {
     }
 
     return nearest;
+  }
+
+  /// Leading [Marqueer.padding] along the scroll.
+  ///
+  /// The content box rests inset by this amount, where the first item sits
+  /// when the scroll offset is zero.
+  double _marqueeLeadingPadding(Axis axis, AxisDirection axisDirection) {
+    final textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final resolved = widget.padding.resolve(textDirection);
+    final reversed = axisDirectionIsReversed(axisDirection);
+
+    return switch (axis) {
+      Axis.horizontal => reversed ? resolved.right : resolved.left,
+      Axis.vertical => reversed ? resolved.bottom : resolved.top,
+    };
   }
 
   /// Distance from the item edge to the colored box, along the scroll.

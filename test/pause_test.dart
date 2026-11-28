@@ -84,17 +84,17 @@ void main() {
 
     expect(controller.offset, greaterThan(100));
 
-    // Marquee padding 40, black gap 28, colored box, then the next copy.
-    // The 16px inside the colored box stays on screen.
-    while (controller.offset < 311 && elapsed < 4000) {
+    // Marquee padding 40 stays on screen. The colored box rests at x=40,
+    // not on the outer edge. Inner 16px of that box stays visible.
+    while (controller.offset < 271 && elapsed < 4000) {
       await tester.pump(const Duration(milliseconds: 50));
       elapsed += 50;
     }
 
-    expect(controller.offset, closeTo(312, 1));
+    expect(controller.offset, closeTo(272, 1));
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(controller.offset, closeTo(312, 1));
+    expect(controller.offset, closeTo(272, 1));
   });
 
   testWidgets('zero pause keeps scrolling through the item edge', (
